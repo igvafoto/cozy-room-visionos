@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F3EEE6" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+  <title>小书房 · 多房间 3D</title>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <header id="topbar">
+    <div class="brand">
+      <span class="logo">🛋️</span>
+      <div>
+    <div class="title">我的小窝</div>
+        <div class="subtitle" id="sel-name">点一下家具就能拖动它</div>
+      </div>
+    </div>
+    <button class="icon-btn" id="btn-help" title="使用说明" aria-label="使用说明">?</button>
+  </header>
+
+  <div id="rooms"></div>
+
+  <nav id="toolbar">
+    <button class="tool" id="btn-add">📦<small>仓库</small></button>
+    <button class="tool" id="btn-light" disabled>💡<small>灯光</small></button>
+    <button class="tool" id="btn-rotate-l">↺<small>左转</small></button>
+    <button class="tool" id="btn-rotate">↻<small>右转</small></button>
+    <button class="tool danger" id="btn-delete">🗑<small>删除</small></button>
+    <button class="tool" id="btn-view">🎥<small>视角</small></button>
+    <button class="tool" id="btn-reset">↺<small>复原</small></button>
+  </nav>
+
+  <div id="warehouse" class="hidden">
+    <div class="wh-backdrop" id="wh-backdrop"></div>
+    <div class="wh-sheet">
+      <div class="wh-head"><span>仓库 · <b id="wh-room">书房</b></span><button id="btn-wh-close" aria-label="关闭">✕</button></div>
+      <div class="wh-grid" id="wh-grid"></div>
+    </div>
+  </div>
+
+  <div id="help" class="hidden">
+    <div class="help-card">
+      <h3>怎么玩</h3>
+      <ul>
+        <li><b>换房间</b>：顶部点「书房 / 卧室 / 客厅 / 卫生间 / 厨房 / 阳台」，每个房间家具和色调都不一样。</li>
+        <li><b>加家具</b>：点底部「仓库」，从当前房间的清单里挑一件，点一下就放进房间（带弹出动画）。</li>
+        <li><b>开灯关灯</b>：选中落地灯、吊灯、台灯等灯具，点「灯光」就能开关，营造不同氛围（状态会自动保存）。</li>
+        <li><b>拖动</b>：按住家具在地面挪动位置。</li>
+        <li><b>旋转 / 删除</b>：选中后点「旋转」（每次 15°）或「删除」。</li>
+        <li><b>看整体</b>：空地拖动转视角，捏合/滚轮缩放，「视角」复位。</li>
+        <li><b>自动保存</b>：每个房间的摆法分别存本机，下次打开还在。</li>
+      </ul>
+      <p class="tip">在 Apple Vision Pro 上：用 Safari 打开 → 分享 → 添加到主屏幕，就能当独立 App 用。</p>
+      <button class="close-help" id="btn-help-close">知道了</button>
+    </div>
+  </div>
+
+  <div id="toast" class="hidden"></div>
+
+  <div id="error" class="hidden"></div>
+
+  <script>
+    window.__APP_OK = false;
+    function __showError(html, reloadable) {
+      var e = document.getElementById('error');
+      if (!e) return;
+      var btn = reloadable ? '<button onclick="location.reload(true)" style="margin-top:18px;padding:12px 22px;border:none;border-radius:14px;background:#8FA761;color:#fff;font-size:15px;font-weight:700;cursor:pointer;">强制刷新</button>' : '';
+      e.innerHTML = '<div style="max-width:440px;line-height:1.7;font-size:15px;">' + html + '</div>' + btn;
+      e.classList.remove('hidden');
+    }
+    window.addEventListener('error', function (ev) {
+      if (window.__APP_OK) { try { console.error(ev); } catch (_) {} return; }
+      var m = (ev && ev.message) || (ev && ev.error && ev.error.message) || '脚本加载 / 运行出错';
+      __showError('页面出错了：<br><b>' + m + '</b><br><small style="color:#9a4a3a">多半是 Vision Pro 的 Safari 拦截了脚本或网络。可点「强制刷新」重试；若仍不行，试着在 Safari 里「添加到主屏幕」后用独立 App 打开。</small>', true);
+    });
+    window.addEventListener('unhandledrejection', function (ev) {
+      if (window.__APP_OK) { try { console.error(ev); } catch (_) {} return; }
+      var m = (ev && ev.reason && (ev.reason.message || ev.reason)) || '异步加载失败';
+      __showError('加载出错：<br><b>' + m + '</b>', true);
+    });
+    setTimeout(function () {
+      if (!window.__APP_OK) {
+        __showError('初始化超时：3D 画面没有启动。<br>多半是 Vision Pro 的 Safari 没有成功加载脚本（常见原因：网络被拦截、或浏览器对 ES 模块支持异常）。<br>请点「强制刷新」；若多次无效，退出 Safari 重进，或用「添加到主屏幕」的独立 App 方式打开。', true);
+      }
+    }, 6000);
+  </script>
+  <script type="module" src="main.js"></script>
+  <script>
+    // 清理设备上可能残留的旧 Service Worker（v3/v4 曾导致空白、闪屏），避免缓存毒化。
+    // 本应用改为「纯网络加载、不注册新的 SW」——安装成 App 后更稳定，永远拿到最新代码。
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.getRegistrations().then(function (regs) {
+        regs.forEach(function (r) {
+          if (r.scope && r.scope.indexOf('/cozy-room/') !== -1) {
+            try { r.unregister(); } catch (e) {}
+          }
+        });
+      }).catch(function () {});
+    }
+  </script>
+</body>
+</html>
