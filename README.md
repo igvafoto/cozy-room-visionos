@@ -13,41 +13,32 @@
 - 你的 **Apple ID**（免费账号即可签名；有效期 7 天，到期重装一次）
 - **Apple Vision Pro** 头显
 
-## 在 Mac 上安装（5 步）
+## 在 Mac 上安装（4 步，超简单）
 
 ### 1. 下载工程
 
-打开这个链接，点右上角 **Code → Download ZIP**，解压得到 `cozy-room-visionos` 文件夹：
+打开这个链接，点右上角 **Code → Download ZIP**，解压得到一个文件夹：
 
 https://github.com/igvafoto/cozy-room-visionos
 
-文件夹里应有：`CozyRoomApp.swift`、`README.md`、`web/`（里面是 3D 网页的全部文件）。
+> 文件夹里已经是一个**完整的 Xcode 工程**：`CozyRoom.xcodeproj`（双击即用）、`CozyRoomApp.swift`（全部代码）、`web/`（3D 网页全部文件）。**你不用自己建工程、不用拖文件**，这些坑我都替你做掉了。
 
-### 2. 新建 Xcode 工程
+### 2. 双击打开工程
 
-- 打开 Xcode → **Create New Project**（或菜单 File → New → Project）
-- 平台选 **visionOS**，模板选 **App**，点 Next
-- Product Name 填 `CozyRoom`（随意），Interface 选 **SwiftUI**，Language 选 **Swift**
-- 选个本地保存位置，Create
+双击文件夹里的 **`CozyRoom.xcodeproj`**，会自动用 Xcode 打开。
 
-### 3. 替换代码 + 加入网页资源（最关键）
+- 第一次打开若提示「不受信任的开发者 / 无法验证」，在弹窗里点「**打开**」即可。
+- 打开后左侧能看到：`CozyRoomApp.swift`（代码）和一个**蓝色**的 `web` 文件夹（这就是离线网页，蓝色 = 完整打包进 App，白屏克星）。
 
-在 Xcode 左侧文件列表里：
-
-- **删除** Xcode 自动生成的那个带 `@main` 的文件（通常叫 `CozyRoomApp.swift`）
-- 把下载文件夹里的 **`CozyRoomApp.swift`** 拖进左侧文件列表
-- 把下载文件夹里的 **`web` 文件夹** 拖进左侧文件列表
-  - ⚠️ 弹出的选项窗口里，一定要选 **「Create folder references」**（蓝色文件夹图标），并勾选 **Add to targets** 里你的工程名
-  - 这步做对了，App 里才会有网页；做错（选了 Group，黄色文件夹）离线网页就加载不出来
-
-### 4. 连接头显并运行
+### 3. 连接头显并运行
 
 - 用 **USB-C 线**把 Vision Pro 连到 Mac（或同一 Apple ID + 同一 Wi-Fi 无线连接）
 - Xcode 顶部设备选择器选你的 **Apple Vision Pro**
-- 第一次在 **Signing & Capabilities** 的 Team 里登录你的 **Apple ID**（Xcode 自动签名；若报错，检查头显已开「开发者模式」）
-- 点左上角 **▶ Run**（或 Cmd+R），编译完会自动安装并打开
+  - 第一次连：头显需先开「**开发者模式**」——头显 **设置 → 隐私与安全 → 开发者模式 → 打开**，按提示重启头显
+- 在左侧工程根节点选 **CozyRoom → Signing & Capabilities**，第一次在 **Team** 里登录你的 **Apple ID**（Xcode 自动签名）
+- 点左上角 **▶ Run**（或 Cmd+R），编译完会自动安装并打开，就能玩了
 
-### 5. 信任开发者（仅首次）
+### 4. 信任开发者（仅首次）
 
 头显上若提示「不受信任的开发者」：
 
@@ -55,10 +46,10 @@ https://github.com/igvafoto/cozy-room-visionos
 
 ## 常见问题
 
-- **打开后白屏**：99% 是 `web` 文件夹没以「蓝色文件夹(folder reference)」加入，或没勾选 target。回到第 3 步重新拖入。
-- **Xcode 报 Sendable / 并发相关错误**：在工程的 **Build Settings** 里把 **Swift Language Mode** 设为 **Swift 5** 即可。
+- **打开后白屏**：说明 `web` 文件夹没正确打包（正常情况下它应该是**蓝色**文件夹且已勾选进 App）。重新 Download ZIP 解压、双击 `CozyRoom.xcodeproj` 再 Run 一次即可。
+- **Xcode 报 Swift 并发 / Sendable 错误**：在工程的 **Build Settings → Swift Language Mode** 设为 **Swift 5**（工程已默认设好，一般不用动）。
 - **7 天后续航**：免费 Apple ID 签名的 App 有效期 7 天。到期后把头显连回 Mac，Xcode 里点一次 Run 重装即可。想一年不重装需 $99 开发者账号。
-- **头显要先开「开发者模式」**：头显 **设置 → 隐私与安全 → 开发者模式 → 打开**，按提示重启头显。
+- **没有头显的「开发者模式」选项**：系统是 1.x 也行，开发者模式入口在「设置 → 隐私与安全」里，滚动到最下面。
 
 ## 技术说明（给好奇的你）
 
